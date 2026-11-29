@@ -47,6 +47,8 @@ PAGES = {
     "policies": "Policies and Procedures",
     "newsletters": "Newsletters",
     "contact": "Contact",
+    "privacy": "Privacy Policy",
+    "accessibility": "Accessibility",
 }
 
 # Tab bar. (slug, menu label) — a label differs from the page title only where
@@ -62,7 +64,8 @@ NAV = [
 
 # Which tab a page is shown under in its page header. Internal Assessments is reached from the
 # homepage Research section and the Courses page.
-HOME_TAB = {"cas": "Diploma Programme", "internal-assessments": "Diploma Programme"}
+HOME_TAB = {"cas": "Diploma Programme", "internal-assessments": "Diploma Programme",
+            "privacy": "Site Policies", "accessibility": "Site Policies"}
 
 # Optional photo on the right of a page's title block: slug -> (image, alt text).
 PAGE_PHOTOS = {
@@ -111,7 +114,11 @@ def render_footer():
 <div class="col about"><b>Hoggard IB</b><span>Mary Lillge, IB Coordinator</span><a class="u" href="mailto:mary.lillge@nhcs.net">mary.lillge@nhcs.net</a><span>910-350-2072 Ext. 72405</span><a class="ig" href="{INSTAGRAM_URL}">@hoggardib on Instagram ↗</a></div>
 {''.join(cols)}
 </footer>
-<div class="legal">For information related to discrimination and harassment, see NHCS policies <a href="https://www.boardpolicyonline.com/bl/?b=hanover_county_new&amp;s=924410">1710</a> - Discrimination and Harassment Prohibited by Federal Law and <a href="https://www.boardpolicyonline.com/bl/?b=hanover_county_new&amp;s=924430">1725</a> - Title IX Sexual Harassment.</div>
+<div class="legal">For information related to discrimination and harassment, see NHCS policies <a href="https://www.boardpolicyonline.com/bl/?b=hanover_county_new&amp;s=924410">1710</a> - Discrimination and Harassment Prohibited by Federal Law and <a href="https://www.boardpolicyonline.com/bl/?b=hanover_county_new&amp;s=924430">1725</a> - Title IX Sexual Harassment.
+<nav class="legal-links" aria-label="Site policies"><a href="privacy.html">Privacy Policy</a><a href="accessibility.html">Accessibility</a></nav>
+<p>Dates, requirements and policies can change. For official information, see <a href="https://www.nhcs.net">New Hanover County Schools</a> or contact the IB Coordinator.</p>
+<p>The IB World School logo, “International Baccalaureate” and “IB” are trademarks of the International Baccalaureate Organization, used by Hoggard as an IB World School. Quoted IB material, including the IB mission statement and learner profile, © International Baccalaureate Organization.</p>
+<p>© 2026 John T. Hoggard High School IB Programme, New Hanover County Schools.</p></div>
 """
 
 

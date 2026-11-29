@@ -229,6 +229,9 @@ a:hover{text-decoration:underline}
 .site-footer .about a.ig{font-weight:700;color:#fff}
 .legal{padding:20px var(--gutter) 28px;font-size:12px;line-height:1.5;color:#4a5a78;background:var(--paper)}
 .legal a{text-decoration:underline}
+.legal p{margin:10px 0 0;max-width:900px}
+.legal-links{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:12px}
+.legal-links a{font-weight:700}
 
 /* Interior pages */
 .page-hero{padding:24px var(--gutter) 0}
@@ -673,6 +676,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 .success-grid span{font-size:13px;font-weight:700;color:var(--sky)}
 .success-grid div:last-child{background:var(--sky);border-color:var(--sky);color:var(--ink)}
 .success-grid div:last-child span{color:var(--ink)}
+.success-source{margin:14px 0 0;font-size:13px;color:var(--on-ink-soft)}
+.hero-main .hero-source{margin:0;font-size:12px;line-height:1.5;color:var(--on-ink-soft)}
 @media (max-width:860px){.success-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:420px){.success-grid{gap:8px}.success-grid div{padding:12px 10px}}
 
