@@ -215,13 +215,28 @@ document.documentElement.classList.add('js');
             cell.appendChild(q);
             grid.appendChild(cell);
           });
-          if (window.instgrm && window.instgrm.Embeds) window.instgrm.Embeds.process();
-          else {
-            var s = document.createElement('script');
-            s.async = true;
-            s.src = 'https://www.instagram.com/embed.js';
-            document.body.appendChild(s);
-          }
+          // Instagram's embed script lets Meta see the visit, so it only loads
+          // when the visitor asks. Until then each post is a plain link card.
+          var consent = document.createElement('div');
+          consent.className = 'insta-consent';
+          var note = document.createElement('p');
+          note.textContent = 'Showing the posts loads content from Instagram, which lets Instagram (Meta) see your visit.';
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = 'Show Instagram posts';
+          btn.addEventListener('click', function () {
+            consent.remove();
+            if (window.instgrm && window.instgrm.Embeds) window.instgrm.Embeds.process();
+            else {
+              var s = document.createElement('script');
+              s.async = true;
+              s.src = 'https://www.instagram.com/embed.js';
+              document.body.appendChild(s);
+            }
+          });
+          consent.appendChild(note);
+          consent.appendChild(btn);
+          grid.insertBefore(consent, grid.firstChild);
         }
 
         // Newsletters page: every ticked newsletter, grouped by School year in
@@ -280,10 +295,48 @@ document.documentElement.classList.add('js');
   // cross-fading to the next. Small dots let visitors jump to a photo. Pauses
   // while hovered, off screen or in a background tab, and never auto-advances
   // for visitors who ask for reduced motion.
+  // Wide tables scroll sideways on phones; let keyboard users focus and scroll
+  // them too, named after the heading above them.
+  var labelTables = function () {
+    document.querySelectorAll('.table-wrap').forEach(function (wrap) {
+      if (wrap.scrollWidth > wrap.clientWidth + 1) {
+        if (wrap.hasAttribute('tabindex')) return;
+        var h = wrap.closest('section') && wrap.closest('section').querySelector('h2, h3');
+        wrap.setAttribute('tabindex', '0');
+        wrap.setAttribute('role', 'region');
+        wrap.setAttribute('aria-label', (h ? h.textContent.trim() : 'Table') + ' (scrolls sideways)');
+      } else if (wrap.getAttribute('role') === 'region') {
+        wrap.removeAttribute('tabindex'); wrap.removeAttribute('role'); wrap.removeAttribute('aria-label');
+      }
+    });
+  };
+  labelTables();
+  window.addEventListener('resize', labelTables);
+
+  // Pause/play button for anything that moves on its own (WCAG 2.2.2). Not
+  // shown to visitors who ask for reduced motion, since nothing moves for them.
+  function pauseButton(label, onChange) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pause-button';
+    var set = function (stopped) {
+      b.setAttribute('aria-pressed', String(stopped));
+      b.setAttribute('aria-label', (stopped ? 'Play ' : 'Pause ') + label);
+      b.textContent = stopped ? '▶' : '❚❚';
+    };
+    set(false);
+    b.addEventListener('click', function () {
+      var stopped = b.getAttribute('aria-pressed') !== 'true';
+      set(stopped);
+      onChange(stopped);
+    });
+    return b;
+  }
+
   document.querySelectorAll('[data-slideshow]').forEach(function (root) {
     var slides = Array.prototype.slice.call(root.querySelectorAll('.slide'));
     if (slides.length < 2) { if (slides[0]) slides[0].classList.add('is-active'); return; }
-    var current = 0, paused = false, onScreen = true, timer;
+    var current = 0, paused = false, stopped = false, onScreen = true, timer;
     var interval = parseInt(root.getAttribute('data-interval'), 10) || 5000;
     var dots = document.createElement('div');
     dots.className = 'slideshow-dots';
@@ -295,6 +348,7 @@ document.documentElement.classList.add('js');
       dots.appendChild(b);
       return b;
     });
+    if (!reduceMotion) dots.insertBefore(pauseButton('slideshow', function (v) { stopped = v; }), dots.firstChild);
     root.appendChild(dots);
     function show(i) {
       current = (i + slides.length) % slides.length;
@@ -304,7 +358,7 @@ document.documentElement.classList.add('js');
     function restart() {
       clearInterval(timer);
       timer = setInterval(function () {
-        if (!reduceMotion && !paused && onScreen && !document.hidden) show(current + 1);
+        if (!reduceMotion && !paused && !stopped && onScreen && !document.hidden) show(current + 1);
       }, interval);
     }
     root.addEventListener('mouseenter', function () { paused = true; });
@@ -326,7 +380,7 @@ document.documentElement.classList.add('js');
   document.querySelectorAll('[data-rotator]').forEach(function (root) {
     var track = root.querySelector('.rotator-track');
     var items = Array.prototype.slice.call(track.children);
-    var n = items.length, current = 0, paused = false, onScreen = true, timer;
+    var n = items.length, current = 0, paused = false, stopped = false, onScreen = true, timer;
     var interval = parseInt(root.getAttribute('data-interval'), 10) || 4000;
 
     var controls = document.createElement('div');
@@ -346,6 +400,7 @@ document.documentElement.classList.add('js');
       return d;
     });
     controls.appendChild(prev); controls.appendChild(dots); controls.appendChild(next);
+    if (!reduceMotion) controls.appendChild(pauseButton('carousel', function (v) { stopped = v; }));
     root.appendChild(controls);
     var live = document.createElement('div');
     live.className = 'visually-hidden'; live.setAttribute('aria-live', 'polite');
@@ -359,7 +414,7 @@ document.documentElement.classList.add('js');
         var o = ((i - current) % n + n + Math.floor(n / 2)) % n - Math.floor(n / 2); // -n/2 … n/2
         var d = Math.abs(o);
         item.style.transform = 'translate(-50%, -50%) translateX(' + (o * step) + 'px) scale(' + (d === 0 ? 1 : d === 1 ? 0.8 : 0.64) + ')';
-        item.style.opacity = d === 0 ? 1 : d === 1 ? 0.5 : d === 2 ? 0.18 : 0;
+        item.style.opacity = d === 0 ? 1 : d === 1 ? 0.75 : d === 2 ? 0.18 : 0; // 0.75 keeps side text at 4.5:1 contrast
         item.style.zIndex = String(10 - d);
         item.style.visibility = d > 2 ? 'hidden' : 'visible';
         item.classList.toggle('is-center', d === 0);
@@ -372,7 +427,7 @@ document.documentElement.classList.add('js');
       layout();
       if (!autoplay()) live.textContent = (items[current].textContent || '').trim().replace(/\s+/g, ' ');
     }
-    function autoplay() { return !reduceMotion && !paused && onScreen && !document.hidden; }
+    function autoplay() { return !reduceMotion && !paused && !stopped && onScreen && !document.hidden; }
     function restart() {
       clearInterval(timer);
       timer = setInterval(function () { if (autoplay()) go(current + 1); }, interval);

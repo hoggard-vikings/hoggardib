@@ -1,3 +1,10 @@
+/* Fonts are served from this site (assets/fonts, SIL Open Font License) so
+   visitors' browsers don't contact Google Fonts. */
+@font-face{font-family:'Archivo';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/archivo-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Archivo';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Archivo';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/archivo-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Archivo';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/archivo-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2')}
 /* Hoggard IB — design system from "IB Homepage v2" (direction 1b, Bold grid).
    Sized so the masthead, tab bar, hero and pillar bar fit a 1366×768 laptop at 100% zoom. */
 :root{
@@ -202,6 +209,10 @@ a:hover{text-decoration:underline}
 .insta-follow .t{font-size:19px;font-weight:800}
 .insta-follow .s{font-size:15px;color:var(--muted)}
 .insta-post{min-width:0}
+.insta-consent{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:16px 20px;border-radius:var(--radius);background:var(--tint);border:1px solid var(--tint-edge)}
+.insta-consent p{margin:0;font-size:15px;color:var(--ink)}
+.insta-consent button{border:none;border-radius:999px;background:var(--navy);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:10px 18px;cursor:pointer;transition:background .2s}
+.insta-consent button:hover{background:var(--ink)}
 .insta-post .instagram-media{margin:0!important;min-width:0!important;max-width:none!important;width:100%!important;border-radius:var(--radius)!important;box-shadow:var(--shadow-1)!important;border:1px solid var(--tint-edge)!important}
 
 /* Contact band + footer (every page) */
@@ -547,7 +558,9 @@ html:not(.js) .accordion details[open] .acc-body{animation:drop .3s ease-out}
 .rq-list,.timeline > li{font-size:16px}
 
 /* Keyboard focus ring. */
-a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--sky);outline-offset:2px;border-radius:var(--radius-xs)}
+/* Two-tone focus ring: the navy outline shows on light backgrounds, the white
+   ring inside it on dark ones, so focus is always at least 3:1 (WCAG 1.4.11). */
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--navy);outline-offset:2px;box-shadow:0 0 0 2px #fff}
 
 @media (max-width:860px){
   .tabs{padding:6px var(--gutter)}
@@ -575,6 +588,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .rotator-arrow{width:40px;height:40px;border:none;border-radius:50%;background:#fff;color:var(--ink);font-size:17px;cursor:pointer;box-shadow:var(--shadow-1);transition:background .2s,box-shadow .2s,transform .12s}
 .rotator-arrow:hover{background:var(--sky-soft);box-shadow:var(--shadow-2)}
 .rotator-arrow:active{transform:scale(.94)}
+.pause-button{width:40px;height:40px;border:none;border-radius:50%;background:#fff;color:var(--ink);font-size:13px;letter-spacing:-.1em;cursor:pointer;box-shadow:var(--shadow-1);transition:background .2s}
+.pause-button:hover{background:var(--sky-soft)}
+.slideshow-dots{align-items:center}
+.slideshow-dots .pause-button{width:24px;height:24px;font-size:9px;margin-right:2px;box-shadow:none}
 .rotator-dots{display:flex;gap:6px}
 .rotator-dots button{width:8px;height:8px;padding:0;border:none;border-radius:4px;background:#a9c6de;cursor:pointer;transition:width .35s,background .35s}
 .rotator-dots button[aria-current="true"]{width:26px;background:var(--navy)}
@@ -587,7 +604,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .trait .name{font-size:clamp(24px,2.4vw,32px);font-weight:800;letter-spacing:-.025em;line-height:1.05}
 .trait .desc{font-size:15px;line-height:1.5}
 .trait.is-center{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:var(--shadow-2)}
-.trait.is-center .n{color:var(--sky)}
+.trait.is-center .n{color:#8cc3e6} /* sky lightened to 5.9:1 on navy */
 .trait::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--sky)}
 .trait{overflow:hidden}
 
