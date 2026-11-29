@@ -232,6 +232,13 @@ a:hover{text-decoration:underline}
 .legal p{margin:10px 0 0;max-width:900px}
 .legal-links{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:12px}
 .legal-links a{font-weight:700}
+/* Designer credit, bottom right like the Beta Club site. The logo is a mask,
+   so it takes the text colour. */
+.legal-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;margin-top:10px}
+.legal-bottom p{margin:0}
+.legal .credit{display:inline-flex;align-items:center;gap:7px;color:#4a5a78;text-decoration:none;transition:color .2s}
+.legal .credit:hover{color:var(--navy);text-decoration:none}
+.cwd-logo{display:inline-block;height:11px;aspect-ratio:2.843;background:currentColor;-webkit-mask:url(images/cwd-logo.png) center/contain no-repeat;mask:url(images/cwd-logo.png) center/contain no-repeat}
 
 /* Interior pages */
 .page-hero{padding:24px var(--gutter) 0}
