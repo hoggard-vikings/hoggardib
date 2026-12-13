@@ -11,6 +11,7 @@ document.documentElement.classList.add('js');
     btn.addEventListener('click', function () {
       var open = nav.classList.toggle('is-open');
       btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
     });
   }
 
@@ -49,7 +50,37 @@ document.documentElement.classList.add('js');
       if (!tab.contains(e.relatedTarget) && tab.classList.contains('is-open')) setOpen(null);
     });
   });
+  // Mobile menu: each section heading opens and closes its list of pages,
+  // one section at a time, like the desktop dropdowns. The section you're in
+  // starts open.
+  function expand(tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.classList.toggle('is-expanded', on);
+      var a = t.querySelector(':scope > a');
+      if (a && !desktop.matches) a.setAttribute('aria-expanded', String(on));
+    });
+  }
+  tabs.forEach(function (tab) {
+    var a = tab.querySelector(':scope > a');
+    if (!a) return;
+    a.addEventListener('click', function (e) {
+      if (desktop.matches) return;
+      e.preventDefault();
+      expand(tab.classList.contains('is-expanded') ? null : tab);
+    });
+  });
+  expand(tabs.filter(function (t) { return t.classList.contains('is-current'); })[0] || null);
+  if (desktop.addEventListener) desktop.addEventListener('change', function () { setOpen(null); });
+
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !desktop.matches && nav && nav.classList.contains('is-open')) {
+      nav.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-label', 'Menu');
+      btn.focus();
+      return;
+    }
     if (e.key === 'Escape' && openTab()) {
       var a = openTab().querySelector(':scope > a');
       setOpen(null);
@@ -542,4 +573,59 @@ document.documentElement.classList.add('js');
       reveal.observe(s);
     });
   }
+
+  // Slide decks ([data-deck]): the slides sit in a track that scrolls
+  // sideways (and swipes on phones). Arrow buttons and a "3 / 32" counter
+  // are added here; the left/right arrow keys work once the track has focus.
+  document.querySelectorAll('[data-deck]').forEach(function (root) {
+    var track = root.querySelector('.deck-track');
+    var slides = Array.prototype.slice.call(root.querySelectorAll('.deck-slide'));
+    var n = slides.length;
+    if (!track || n < 2) return;
+    var controls = document.createElement('div');
+    controls.className = 'deck-controls';
+    var prev = document.createElement('button');
+    prev.type = 'button'; prev.className = 'rotator-arrow'; prev.setAttribute('aria-label', 'Previous slide'); prev.textContent = '←';
+    var next = document.createElement('button');
+    next.type = 'button'; next.className = 'rotator-arrow'; next.setAttribute('aria-label', 'Next slide'); next.textContent = '→';
+    var count = document.createElement('span');
+    count.className = 'deck-count';
+    count.setAttribute('aria-live', 'polite');
+    controls.appendChild(prev); controls.appendChild(count); controls.appendChild(next);
+    track.parentNode.insertBefore(controls, track.nextSibling);
+
+    var current = -1;
+    function index() { return Math.max(0, Math.min(n - 1, Math.round(track.scrollLeft / track.clientWidth))); }
+    function update() {
+      var i = index();
+      if (i === current) return;
+      current = i;
+      count.textContent = (i + 1) + ' / ' + n;
+      prev.disabled = i === 0;
+      next.disabled = i === n - 1;
+      // Fetch the next two slides ahead of time so they're ready on arrival.
+      for (var k = i + 1; k <= i + 2 && k < n; k++) slides[k].loading = 'eager';
+    }
+    function go(i) {
+      i = Math.max(0, Math.min(n - 1, i));
+      track.scrollTo({ left: i * track.clientWidth, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+    prev.addEventListener('click', function () { go(index() - 1); });
+    next.addEventListener('click', function () { go(index() + 1); });
+    track.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(index() + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(index() - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); go(0); }
+      else if (e.key === 'End') { e.preventDefault(); go(n - 1); }
+    });
+    var ticking = false;
+    track.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () { ticking = false; update(); });
+    }, { passive: true });
+    // Keep the same slide in view when the window changes size.
+    window.addEventListener('resize', function () { track.scrollLeft = current * track.clientWidth; });
+    update();
+  });
 })();

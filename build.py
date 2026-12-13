@@ -196,7 +196,7 @@ def render_page(slug, body):
 <div class="masthead">
 <a class="brand" href="index.html"><span class="brand-logos"><img class="logo-hoggard" src="assets/images/hoggard-v.webp" alt="John T. Hoggard High School Vikings" width="256" height="256"><span class="logo-divider" aria-hidden="true"></span><img class="logo-ib" src="assets/images/ib-world-school.png" alt="IB World School" width="200" height="196"></span><span class="brand-text"><b>Hoggard IB</b><span>John T. Hoggard High School · Wilmington, NC</span></span></a>
 <div class="masthead-actions">
-<button class="menu-toggle" aria-controls="site-nav" aria-expanded="false">Menu</button>
+<button class="menu-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Menu"><span class="burger" aria-hidden="true"><span></span><span></span><span></span></span></button>
 </div>
 </div>
 {render_nav(slug)}

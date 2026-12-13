@@ -773,3 +773,71 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 /* Newsletters page: one group per school year. */
 .newsletter-list{display:flex;flex-direction:column;gap:14px}
 .newsletter-list h3:not(:first-child){margin-top:14px}
+
+/* ------------------------------------------------------------------
+   Mobile menu: a hamburger button opens the same five sections as the
+   desktop tab bar. Each section is a row with a ▾; tapping it opens its
+   pages in a white card like the desktop dropdown, one section at a time.
+   The section you're in starts open.
+   ------------------------------------------------------------------ */
+.burger{position:relative;display:block;width:22px;height:16px}
+.burger span{position:absolute;left:0;width:100%;height:2.5px;border-radius:2px;background:currentColor;transition:transform .28s cubic-bezier(.2,.7,.2,1),opacity .2s,top .28s cubic-bezier(.2,.7,.2,1)}
+.burger span:nth-child(1){top:0}
+.burger span:nth-child(2){top:6.75px}
+.burger span:nth-child(3){top:13.5px}
+.menu-toggle[aria-expanded="true"] .burger span:nth-child(1){top:6.75px;transform:rotate(45deg)}
+.menu-toggle[aria-expanded="true"] .burger span:nth-child(2){opacity:0}
+.menu-toggle[aria-expanded="true"] .burger span:nth-child(3){top:6.75px;transform:rotate(-45deg)}
+@media (max-width:860px){
+  .menu-toggle{display:flex;align-items:center;justify-content:center;width:46px;height:42px;padding:0}
+  html:not(.js) .menu-toggle{display:none}
+  .tabs{gap:6px;padding:10px var(--gutter) 14px}
+  .js .tabs.is-open{animation:menu-drop .28s cubic-bezier(.2,.7,.2,1)}
+  .tab > a,.tab:first-child > a{padding:14px 16px;font-size:16px;border:none;border-radius:var(--radius-sm)}
+  .tab > a::after{content:"▾";font-size:13px;color:var(--on-ink-soft,#b9c7dd);transition:transform .25s}
+  .tab > a::before{left:16px;right:auto;width:36px;bottom:6px}
+  .tab:hover > a{background:transparent}
+  .tab:hover > a::before{transform:scaleX(0)}
+  .tab.is-current > a{background:var(--navy)}
+  .tab.is-current > a::before{transform:scaleX(1)}
+  .tab.is-expanded > a{background:rgb(255 255 255 / .08);color:#fff}
+  .tab.is-current.is-expanded > a{background:var(--navy)}
+  .tab.is-expanded > a::after{transform:rotate(180deg)}
+  /* The pages under a section: the same white card as the desktop dropdown. */
+  .tab-menu,.tab:hover .tab-menu,.tab:focus-within .tab-menu{display:flex;position:static;width:auto;margin:6px 0 4px;padding:6px 0;border-radius:var(--radius);background:#fff;box-shadow:var(--shadow-2,0 6px 18px rgb(23 42 82 / .2))}
+  .tab-menu a{color:var(--ink);padding:12px 18px;font-size:16px}
+  .tab-menu a::after{opacity:1;transform:none}
+  .tab-menu a:hover{background:var(--tint)}
+  .tab-menu a[aria-current="page"]{color:var(--blue);background:var(--tint);box-shadow:inset 3px 0 0 var(--sky)}
+  .js .tab:not(.is-expanded) .tab-menu{display:none}
+  .js .tab.is-expanded .tab-menu{animation:menu-card .26s cubic-bezier(.2,.7,.2,1)}
+}
+@keyframes menu-drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes menu-card{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .burger span{transition:none}
+  .js .tabs.is-open,.js .tab.is-expanded .tab-menu{animation:none}
+}
+
+/* ------------------------------------------------------------------
+   Slide decks (Program Night presentation): one slide at a time in a
+   track that scrolls sideways (swipe on phones), with arrow buttons and
+   a slide counter added by site.js.
+   ------------------------------------------------------------------ */
+.deck{margin:0;max-width:960px;display:flex;flex-direction:column;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-1);background:#fff}
+.deck-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;background:var(--tint);overscroll-behavior-x:contain}
+.deck-slide{flex:0 0 100%;width:100%;height:auto;aspect-ratio:16/9;scroll-snap-align:start;scroll-snap-stop:always;border-radius:0;box-shadow:none;background:var(--tint)}
+.js .deck-track{scrollbar-width:none}
+.js .deck-track::-webkit-scrollbar{display:none}
+.deck-controls{display:flex;align-items:center;justify-content:center;gap:14px;padding:12px 14px;background:#fff;border-bottom:1px solid var(--rule)}
+.deck-count{min-width:72px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.deck-controls .rotator-arrow{background:var(--tint)}
+.deck-controls .rotator-arrow:hover{background:var(--sky-soft)}
+.deck-controls .rotator-arrow:disabled{opacity:.4;cursor:default;box-shadow:none}
+.deck-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:10px 14px;background:var(--ink);color:#fff;font-size:14px;font-weight:700}
+.deck-links{display:flex;flex-wrap:wrap;gap:6px 16px}
+.deck-links a{color:var(--sky);white-space:nowrap}
+.deck-links a[href^="http"]::after{content:" ↗"}
+.deck + .note{margin-top:10px}
+.deck-track:focus-visible{outline-offset:-3px}
+.deck + .note a{text-decoration:underline;text-underline-offset:2px}
